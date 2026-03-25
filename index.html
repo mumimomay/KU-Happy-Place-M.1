@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KU Happy Place Center - Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f4f0; }
+        .ku-green { background-color: #006633; }
+        .ku-text { color: #006633; }
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="loginSection" class="min-h-screen flex items-center justify-center bg-white">
+    <div class="max-w-md w-full p-8 border border-gray-200 rounded-xl shadow-lg text-center">
+        <img src="https://www.ku.ac.th/assets/images/logo-ku.png" alt="KU Logo" class="mx-auto mb-6 w-24">
+        <h2 class="text-2xl font-bold mb-2 ku-text">KU Happy Place Center</h2>
+        <p class="text-gray-500 mb-8">กรุณาเข้าสู่ระบบด้วยบัญชี Google (@ku.th)</p>
+        <button onclick="showDashboard()" class="w-full flex items-center justify-center gap-3 border border-gray-300 p-3 rounded-lg hover:bg-gray-50 transition">
+            <img src="https://www.gstatic.com/images/branding/product/1x/gmail_512dp.png" class="w-6">
+            <span>Login with Google</span>
+        </button>
+    </div>
+</div>
+
+<div id="mainApp" class="hidden-section min-h-screen flex">
+    <aside class="w-64 ku-green text-white p-6 hidden md:block">
+        <h1 class="text-xl font-bold mb-10">KU Happy Place</h1>
+        <nav class="space-y-4">
+            <button onclick="switchTab('dashboard')" class="block w-full text-left hover:bg-green-700 p-2 rounded">Dashboard สถิติ</button>
+            <button onclick="switchTab('newCase')" class="block w-full text-left hover:bg-green-700 p-2 rounded">บันทึกเคสใหม่</button>
+            <button onclick="switchTab('searchCase')" class="block w-full text-left hover:bg-green-700 p-2 rounded">ค้นหา/บันทึกต่อเนื่อง</button>
+            <hr class="opacity-30">
+            <button onclick="location.reload()" class="block w-full text-left text-red-200 hover:text-red-400">ออกจากระบบ</button>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-8 overflow-y-auto">
+        <header class="flex justify-between items-center mb-8">
+            <h2 id="pageTitle" class="text-2xl font-bold ku-text">แดชบอร์ดสรุปผล</h2>
+            <div class="flex gap-2">
+                <button onclick="exportToExcel()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 shadow">Export Excel</button>
+            </div>
+        </header>
+
+        <section id="dashboard" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
+                    <p class="text-gray-500">เคสทั้งหมดเดือนนี้</p>
+                    <h3 class="text-3xl font-bold">42 เคส</h3>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-yellow-500">
+                    <p class="text-gray-500">เคสติดตามต่อเนื่อง</p>
+                    <h3 class="text-3xl font-bold">15 เคส</h3>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-red-500">
+                    <p class="text-gray-500">เคสเฝ้าระวังพิเศษ</p>
+                    <h3 class="text-3xl font-bold text-red-600">3 เคส</h3>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow text-center text-gray-400 h-64 flex items-center justify-center border-2 border-dashed">
+                [ส่วนแสดงกราฟสถิติรายเดือน]
+            </div>
+        </section>
+
+        <section id="newCase" class="tab-content hidden-section bg-white p-8 rounded-lg shadow">
+            <form id="caseForm">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <h4 class="font-bold border-b pb-2 ku-text">ข้อมูลทั่วไปผู้เข้ารับการปรึกษา</h4>
+                        <input type="text" placeholder="ชื่อ-นามสกุล" class="w-full border p-2 rounded" required>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" placeholder="คณะ" class="border p-2 rounded">
+                            <input type="text" placeholder="สาขา" class="border p-2 rounded">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" placeholder="อายุ" class="border p-2 rounded">
+                            <select class="border p-2 rounded"><option>เพศ</option><option>ชาย</option><option>หญิง</option><option>อื่นๆ</option></select>
+                            <input type="text" placeholder="รหัสเคส" class="border p-2 rounded bg-gray-50" readonly value="KU-67001">
+                        </div>
+                        <input type="tel" placeholder="เบอร์โทรศัพท์" class="w-full border p-2 rounded">
+                        <textarea placeholder="ที่อยู่ปัจจุบัน" class="w-full border p-2 rounded h-20"></textarea>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h4 class="font-bold border-b pb-2 text-red-600">ข้อมูลสุขภาพจิตและความเสี่ยง</h4>
+                        <textarea placeholder="ข้อมูลด้านสุขภาพจิต / ประวัติการพบแพทย์" class="w-full border p-2 rounded h-20"></textarea>
+                        <input type="text" placeholder="การรับประทานยาปัจจุบัน" class="w-full border p-2 rounded">
+                        
+                        <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                            <label class="block mb-2 font-semibold text-red-700 text-sm">การประเมินการฆ่าตัวตาย/ทำร้ายตัวเอง</label>
+                            <select class="w-full border p-2 rounded bg-white">
+                                <option value="none">ไม่มีความเสี่ยง</option>
+                                <option value="low">ระดับต่ำ (มีความคิด)</option>
+                                <option value="high">ระดับสูง (มีแผนการ/เคยลงมือ)</option>
+                            </select>
+                        </div>
+                        
+                        <input type="text" placeholder="กรณีฉุกเฉิน ติดต่อใคร (ชื่อ/เบอร์โทร)" class="w-full border p-2 rounded border-red-300">
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-bold mb-4 ku-text">บันทึกการให้คำปรึกษาและแผนงาน</h4>
+                    <textarea placeholder="แนวทางในการให้คำปรึกษาครั้งนี้" class="w-full border p-2 rounded h-24 mb-4"></textarea>
+                    <textarea placeholder="แผนการในการให้คำปรึกษาครั้งถัดไป (สำหรับส่งต่อข้อมูล)" class="w-full border p-2 rounded h-24"></textarea>
+                </div>
+
+                <div class="mt-6 flex gap-4">
+                    <button type="submit" class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 shadow-md">บันทึกข้อมูลเคส</button>
+                    <button type="reset" class="text-gray-500 underline">ล้างข้อมูล</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="searchCase" class="tab-content hidden-section">
+            <div class="bg-white p-6 rounded-lg shadow mb-6">
+                <input type="text" placeholder="ค้นหาด้วยชื่อ หรือ รหัสเคส..." class="w-full border p-3 rounded-lg">
+            </div>
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="p-4 border-b">รหัสเคส</th>
+                            <th class="p-4 border-b">ชื่อผู้รับคำปรึกษา</th>
+                            <th class="p-4 border-b">สถานะ</th>
+                            <th class="p-4 border-b">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 border-b">KU-67001</td>
+                            <td class="p-4 border-b">นายสมชาย มุ่งมั่น</td>
+                            <td class="p-4 border-b"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">ต่อเนื่อง</span></td>
+                            <td class="p-4 border-b text-blue-600 cursor-pointer hover:underline font-bold">บันทึกต่อ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // Navigation Logic
+    function showDashboard() {
+        document.getElementById('loginSection').classList.add('hidden-section');
+        document.getElementById('mainApp').classList.remove('hidden-section');
+    }
+
+    function switchTab(tabId) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.add('hidden-section');
+        });
+        // Show selected tab
+        document.getElementById(tabId).classList.remove('hidden-section');
+        
+        // Update Title
+        const titles = {
+            'dashboard': 'แดชบอร์ดสรุปผล',
+            'newCase': 'บันทึกเคสใหม่',
+            'searchCase': 'ค้นหาและบันทึกเคสต่อเนื่อง'
+        };
+        document.getElementById('pageTitle').innerText = titles[tabId];
+    }
+
+    // Export Logic
+    function exportToExcel() {
+        const data = [
+            ["รหัสเคส", "ชื่อ-นามสกุล", "คณะ", "ความเสี่ยง", "แผนการครั้งถัดไป"],
+            ["KU-67001", "นายสมชาย มุ่งมั่น", "วิศวกรรมศาสตร์", "ต่ำ", "ติดตามอาการสัปดาห์หน้า"],
+            ["KU-67002", "นางสาวสมหญิง จริงใจ", "บริหารธุรกิจ", "ไม่มี", "จบนัดหมาย"]
+        ];
+        
+        const worksheet = XLSX.utils.aoa_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "CaseData");
+        
+        // Export file
+        XLSX.writeFile(workbook, "KU_HappyPlace_Export.xlsx");
+    }
+
+    // Form Submit Mockup
+    document.getElementById('caseForm').onsubmit = function(e) {
+        e.preventDefault();
+        alert('บันทึกข้อมูลสำเร็จ! ข้อมูลถูกเก็บเข้าฐานข้อมูลเรียบร้อยแล้ว');
+        switchTab('dashboard');
+    };
+</script>
+
+</body>
+</html>
